@@ -1,0 +1,35 @@
+name: furnitureshop
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: furnitureshop-db
+    environment:
+      POSTGRES_DB: FurnitureDB
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - furnitureshop-pgdata:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d FurnitureDB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: furnitureshop-image
+    container_name: furnitureshop-web
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=FurnitureDB;Username=postgres;Password=postgres"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  furnitureshop-pgdata:

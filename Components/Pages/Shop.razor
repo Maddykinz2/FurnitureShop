@@ -1,0 +1,116 @@
+@page "/shop"
+@rendermode InteractiveServer
+@inject IFurnitureService FurnitureService
+@inject IRoomService RoomService
+@inject ICartService CartService
+@inject IGuestClientService GuestClient
+@inject NavigationManager Nav
+
+<PageTitle>Каталог мебели — МебельМаркет</PageTitle>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="bc-link">Главная</a></li>
+            <li class="breadcrumb-item active">Каталог</li>
+        </ol>
+    </nav>
+
+    <div class="shop-header mb-4">
+        <h2 class="shop-heading">Каталог мебели</h2>
+        <div class="shop-filter-bar">
+            <span class="shop-filter-label"><i class="bi bi-funnel me-1"></i>Категория:</span>
+            @if (rooms != null)
+            {
+                <button class="shop-filter-btn @(selectedRoomId == 0 ? "active" : "")" @onclick="() => ApplyFilter(0)">Все</button>
+                @foreach (var r in rooms)
+                {
+                    var rId = r.Id;
+                    <button class="shop-filter-btn @(selectedRoomId == rId ? "active" : "")" @onclick="() => ApplyFilter(rId)">@r.Name</button>
+                }
+            }
+        </div>
+    </div>
+
+    @if (products == null)
+    {
+        <div class="text-center py-5"><em>Загрузка...</em></div>
+    }
+    else if (!products.Any())
+    {
+        <div class="alert alert-info">Товаров не найдено.</div>
+    }
+    else
+    {
+        <div class="shop-count-bar mb-3">
+            <span>Показано: <strong>@products.Count() позиций</strong></span>
+            <span class="shop-count-hint"><i class="bi bi-check-circle-fill teal-icon"></i> Всё в наличии</span>
+        </div>
+        <div class="row g-4">
+            @foreach (var p in products)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="product-card">
+                        @if (!string.IsNullOrEmpty(p.PhotoUrl))
+                        {
+                            <img src="@p.PhotoUrl" class="product-card-img" alt="@p.Name" />
+                        }
+                        else
+                        {
+                            <div class="product-card-img-ph"><i class="bi bi-house"></i></div>
+                        }
+                        <div class="product-card-body">
+                            <div class="product-card-room">@p.Room?.Name</div>
+                            <div class="product-card-name">@p.Name</div>
+                            <div class="product-card-desc">@p.Description</div>
+                        </div>
+                        <div class="product-card-footer">
+                            <div>
+                                <div class="product-card-price">@p.Price.ToString("N0") ₽</div>
+                                <div class="product-card-stock">В наличии: @p.Stock шт.</div>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                <a class="btn-look" href="@($"/shop/{p.Id}")"><i class="bi bi-eye"></i></a>
+                                <button class="btn-add-cart" @onclick="() => AddToCart(p.Id)" disabled="@(p.Stock == 0)">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<FurnitureItem>? products;
+    private IEnumerable<RoomCategory>? rooms;
+    private int selectedRoomId = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        rooms = await RoomService.GetAllAsync();
+        await LoadProducts();
+    }
+
+    private async Task ApplyFilter(int roomId)
+    {
+        selectedRoomId = roomId;
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        products = selectedRoomId == 0
+            ? await FurnitureService.GetAllAsync()
+            : await FurnitureService.GetByCategoryAsync(selectedRoomId);
+    }
+
+    private async Task AddToCart(int furnitureId)
+    {
+        var client = await GuestClient.GetCurrentClientAsync();
+        await CartService.PutInCartAsync(client.Id, furnitureId);
+        Nav.NavigateTo("/cart");
+    }
+}

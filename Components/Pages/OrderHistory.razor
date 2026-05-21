@@ -1,0 +1,118 @@
+@page "/orders"
+@page "/orders/{DealId:int?}"
+@rendermode InteractiveServer
+@inject IDealService DealService
+@inject IGuestClientService GuestClient
+
+<PageTitle>Мои заказы — МебельМаркет</PageTitle>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="bc-link">Главная</a></li>
+            <li class="breadcrumb-item active">Мои заказы</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold mb-4 page-title-h"><i class="bi bi-receipt me-2 teal-icon"></i>Мои заказы</h2>
+
+    @if (orderHistory == null)
+    {
+        <p><em>Загрузка...</em></p>
+    }
+    else if (!orderHistory.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox empty-cart-icon"></i>
+            <h4 class="mt-3 text-muted">Заказов пока нет</h4>
+            <a href="/shop" class="btn btn-primary mt-2">
+                <i class="bi bi-grid-3x3-gap me-1"></i> Перейти в каталог
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card p-0 overflow-hidden">
+            <table class="table orders-table mb-0">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Дата</th>
+                        <th>Состав</th>
+                        <th>Адрес доставки</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in orderHistory)
+                    {
+                        <tr class="@(DealId == d.Id ? "table-active" : "")">
+                            <td><strong class="accent-teal">#@d.Id</strong></td>
+                            <td class="orders-date">
+                                @d.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")<br/>
+                                <span class="orders-time">@d.CreatedAt.ToLocalTime().ToString("HH:mm")</span>
+                            </td>
+                            <td>
+                                <ul class="list-unstyled mb-0 orders-items">
+                                    @foreach (var line in d.Lines)
+                                    {
+                                        <li>@line.Furniture?.Name <span class="orders-qty">× @line.Count</span></li>
+                                    }
+                                </ul>
+                            </td>
+                            <td class="orders-address">@d.DeliveryAddress</td>
+                            <td class="orders-total">@d.TotalAmount.ToString("N0") ₽</td>
+                            <td>
+                                <span class="status-badge" style="background:@StatusBg(d.Status); color:@StatusColor(d.Status);">
+                                    @StatusLabel(d.Status)
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int? DealId { get; set; }
+    private List<Deal>? orderHistory;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client = await GuestClient.GetCurrentClientAsync();
+        orderHistory = (await DealService.GetByCustomerAsync(client.Id)).ToList();
+    }
+
+    private string StatusBg(DealStatus s) => s switch
+    {
+        DealStatus.Pending    => "#fef9ee",
+        DealStatus.Confirmed  => "#f0fdf4",
+        DealStatus.Dispatched => "#eff6ff",
+        DealStatus.Delivered  => "#dcfce7",
+        DealStatus.Cancelled  => "#fef2f2",
+        _ => "#f3f4f6"
+    };
+
+    private string StatusColor(DealStatus s) => s switch
+    {
+        DealStatus.Pending    => "#92400e",
+        DealStatus.Confirmed  => "#166534",
+        DealStatus.Dispatched => "#1e40af",
+        DealStatus.Delivered  => "#065f46",
+        DealStatus.Cancelled  => "#991b1b",
+        _ => "#374151"
+    };
+
+    private string StatusLabel(DealStatus s) => s switch
+    {
+        DealStatus.Pending    => "Новый",
+        DealStatus.Confirmed  => "Подтверждён",
+        DealStatus.Dispatched => "В пути",
+        DealStatus.Delivered  => "Доставлен",
+        DealStatus.Cancelled  => "Отменён",
+        _ => s.ToString()
+    };
+}

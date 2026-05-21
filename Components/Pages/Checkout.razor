@@ -1,0 +1,158 @@
+@page "/checkout"
+@rendermode InteractiveServer
+@using FluentValidation
+@using FurnitureShop.Validators
+@inject ICartService CartService
+@inject IDealService DealService
+@inject IGuestClientService GuestClient
+@inject IValidator<CheckoutFormData> Validator
+@inject NavigationManager Nav
+
+<PageTitle>Оформление заказа — МебельМаркет</PageTitle>
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="bc-link">Главная</a></li>
+            <li class="breadcrumb-item"><a href="/cart" class="bc-link">Корзина</a></li>
+            <li class="breadcrumb-item active">Оформление заказа</li>
+        </ol>
+    </nav>
+
+    <div class="order-steps d-flex align-items-center gap-0 mb-5">
+        <div class="step-item">
+            <div class="step-circle step-done">1</div>
+            <span class="step-label text-muted">Корзина</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+            <div class="step-circle step-active">2</div>
+            <span class="step-label step-label-active">Доставка</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+            <div class="step-circle step-todo">3</div>
+            <span class="step-label text-muted">Готово</span>
+        </div>
+    </div>
+
+    @if (cartTotal == 0)
+    {
+        <div class="alert alert-warning">Корзина пуста. <a href="/shop" class="bc-link">Перейти в каталог</a>.</div>
+    }
+    else
+    {
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-geo-alt-fill me-2 teal-icon"></i>Данные для доставки
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">ФИО <span class="accent-teal">*</span></label>
+                            <input class="form-control" placeholder="Иванов Иван Иванович" @bind="formData.FullName" />
+                            @if (formErrors.ContainsKey(nameof(formData.FullName)))
+                            { <div class="text-danger small mt-1">@formErrors[nameof(formData.FullName)]</div> }
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email <span class="accent-teal">*</span></label>
+                                <input class="form-control" placeholder="example@mail.ru" @bind="formData.ContactEmail" />
+                                @if (formErrors.ContainsKey(nameof(formData.ContactEmail)))
+                                { <div class="text-danger small mt-1">@formErrors[nameof(formData.ContactEmail)]</div> }
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Телефон</label>
+                                <input class="form-control" placeholder="+7 (999) 000-00-00" @bind="formData.Phone" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Адрес доставки <span class="accent-teal">*</span></label>
+                            <textarea class="form-control" rows="3" placeholder="Город, улица, дом, квартира" @bind="formData.DeliveryAddress"></textarea>
+                            @if (formErrors.ContainsKey(nameof(formData.DeliveryAddress)))
+                            { <div class="text-danger small mt-1">@formErrors[nameof(formData.DeliveryAddress)]</div> }
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(submitError))
+                        {
+                            <div class="alert alert-danger">@submitError</div>
+                        }
+
+                        <button class="btn btn-success btn-lg w-100 mt-2" @onclick="ConfirmOrder" disabled="@isProcessing">
+                            @if (isProcessing)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            @(isProcessing ? "Обработка..." : "Подтвердить заказ")
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="order-summary">
+                    <div class="order-summary-title">Ваш заказ</div>
+                    <div class="order-summary-row"><span>Позиций</span><span>@itemCount шт.</span></div>
+                    <div class="order-summary-row"><span>Сборка</span>
+                        <span style="color:@(cartTotal >= 15000 ? "#0d9488" : "#9ca3af");">
+                            @(cartTotal >= 15000 ? "Бесплатно" : "По тарифу")
+                        </span>
+                    </div>
+                    <div class="order-summary-sep"></div>
+                    <div class="order-summary-title">Итого</div>
+                    <div class="order-summary-amount">@cartTotal.ToString("N0") ₽</div>
+                    <div style="font-size:0.75rem;color:#6b7280;margin-top:12px;">
+                        <i class="bi bi-shield-lock-fill teal-icon"></i> Безопасная оплата. Гарантия возврата.
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private CheckoutFormData formData = new();
+    private Dictionary<string, string> formErrors = new();
+    private string? submitError;
+    private decimal cartTotal;
+    private int itemCount;
+    private int clientId;
+    private bool isProcessing;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client = await GuestClient.GetCurrentClientAsync();
+        clientId = client.Id;
+        var entries = (await CartService.GetCartAsync(clientId)).ToList();
+        itemCount = entries.Sum(e => e.Count);
+        cartTotal = await CartService.CalcSumAsync(clientId);
+    }
+
+    private async Task ConfirmOrder()
+    {
+        formErrors.Clear();
+        submitError = null;
+        var result = await Validator.ValidateAsync(formData);
+        if (!result.IsValid)
+        {
+            foreach (var f in result.Errors)
+                formErrors[f.PropertyName] = f.ErrorMessage;
+            return;
+        }
+
+        isProcessing = true;
+        try
+        {
+            var deal = await DealService.CreateFromCartAsync(clientId, formData.DeliveryAddress);
+            Nav.NavigateTo($"/orders/{deal.Id}");
+        }
+        catch (Exception ex)
+        {
+            submitError = ex.Message;
+            isProcessing = false;
+        }
+    }
+}

@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+<div class="page d-flex flex-column min-vh-100">
+    <NavMenu />
+    <main class="flex-grow-1">@Body</main>
+    <footer class="site-footer py-4 mt-auto">
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <span class="accent-foot">Мебель</span>Маркет
+                    <div class="footer-tagline">Мебель и интерьер</div>
+                </div>
+                <div class="footer-links">
+                    <a href="/">Главная</a>
+                    <a href="/shop">Каталог</a>
+                    <a href="/cart">Корзина</a>
+                    <a href="/orders">Заказы</a>
+                </div>
+                <div class="footer-copy">&copy; @DateTime.Now.Year МебельМаркет</div>
+            </div>
+        </div>
+    </footer>
+</div>
