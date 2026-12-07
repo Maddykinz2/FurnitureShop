@@ -1,149 +1,57 @@
-# 🛋️ FurnitureShop — интернет-магазин мебели
+# FurnitureShop
 
-<div align="center">
+Курсовой проект по дисциплине «Кроссплатформенная среда исполнения программного обеспечения». Веб-приложение на .NET 8 и Blazor с серверной интерактивностью: каталог мебели, фильтр по комнатам, корзина, оформление заказа и история заказов. Для демонстрации используется общий гостевой покупатель.
 
-![.NET Version](https://img.shields.io/badge/.NET-8.0-purple)
-![Blazor](https://img.shields.io/badge/Blazor-Server-brightgreen)
-![Entity Framework](https://img.shields.io/badge/EF%20Core-8.0-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
-![Docker](https://img.shields.io/badge/Docker-✓-2496ED)
-![License](https://img.shields.io/badge/License-MIT-green)
+## Структура
 
-**Курсовой проект по дисциплине «Кроссплатформенная среда исполнения программного обеспечения»**
+- `Components` — интерфейс Razor и маршруты.
+- `Services` и `Validators` — операции каталога, корзины, заказов и валидация формы.
+- `Data`, `Models`, `Repositories` — EF Core, модели и доступ к PostgreSQL.
+- `Migrations` — начальная миграция Code First.
+- `Dockerfile` и `docker-compose.yml` — многостадийная сборка приложения и запуск сервисов `web` и `db`.
 
-</div>
+## Запуск в Docker
 
----
+Из корневой папки скопируйте `.env.example` в `.env` и задайте свой `POSTGRES_PASSWORD`. Для учебного запуска удобно использовать пароль из букв и цифр.
 
-## 📖 О проекте
-
-**FurnitureShop** — это веб-приложение интернет-магазина мебели, разработанное с использованием современного стека технологий .NET 8, ASP.NET Core, Blazor Server и PostgreSQL. Приложение позволяет пользователям просматривать каталог мебели по категориям («Комнатам»), управлять корзиной покупок, оформлять заказы с проверкой остатков на складе и отслеживать историю заказов.
-
-Проект демонстрирует навыки работы с кроссплатформенной средой .NET, Entity Framework Core (Code First), Fluent API, Dependency Injection, контейнеризацией Docker, а также построением интерактивных веб-интерфейсов на Blazor Server.
-
-### ✨ Основные возможности
-
-- **Просмотр каталога мебели** – список товаров с ценами, изображениями и описанием
-- **Фильтрация по комнатам** – отображение товаров для конкретного помещения (Гостиная, Спальня, Кухня, Прихожая, Кабинет)
-- **Детальная карточка товара** – характеристики (материал, цвет, вес, габариты, гарантия)
-- **Управление корзиной** – добавление товаров, изменение количества, удаление позиций, расчёт итоговой суммы
-- **Оформление заказа** – форма с валидацией данных покупателя (ФИО, email, адрес доставки), проверка остатков на складе
-- **История заказов** – просмотр ранее оформленных заказов с детализацией по позициям и статусами
-- **Демо-пользователь** – автоматическое создание гостевого аккаунта (`guest@furnitureshop.local`) без необходимости регистрации
-- **Модальные окна** – подтверждение действий (очистка корзины, удаление позиции)
-- **Полная контейнеризация** – запуск приложения и базы данных через Docker Compose
-
----
-
-## 🛠 Технологии
-
-| Технология | Назначение |
-|------------|------------|
-| .NET 8 | Кроссплатформенная среда исполнения |
-| ASP.NET Core | Веб-фреймворк |
-| Blazor Server | Интерактивный веб-интерфейс на C# |
-| Entity Framework Core 8 | ORM, Code First, миграции |
-| PostgreSQL 16 | Реляционная база данных |
-| FluentValidation | Валидация моделей (Customer, CheckoutFormData) |
-| Blazored.Modal | Модальные окна для Blazor |
-| Docker / Docker Compose | Контейнеризация и оркестрация |
-| Git | Система контроля версий |
-
----
-
-## 📁 Структура проекта
+```sh
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+docker compose logs web
 ```
-FurnitureShop/
-├── FurnitureShop/ # 📦 Основной веб-проект
-│ ├── Components/ # 🧩 Blazor компоненты
-│ │ ├── Pages/ # 📄 Страницы приложения
-│ │ │ ├── Shop.razor # Каталог мебели
-│ │ │ ├── ProductView.razor # Детальная карточка товара
-│ │ │ ├── Cart.razor # Корзина покупок
-│ │ │ ├── Checkout.razor # Оформление заказа
-│ │ │ ├── OrderHistory.razor # История заказов
-│ │ │ └── Home.razor # Главная страница
-│ │ ├── Layout/ # 🏗️ Макеты и навигация
-│ │ │ ├── MainLayout.razor
-│ │ │ └── NavMenu.razor
-│ │ ├── App.razor
-│ │ └── Routes.razor
-│ │
-│ ├── Data/ # 🗄️ Доступ к данным
-│ │ ├── Configurations/ # ⚙️ Fluent API конфигурации
-│ │ │ ├── CustomerConfiguration.cs # 👤 Конфигурация покупателя
-│ │ │ ├── DealConfiguration.cs # 📦 Конфигурация заказа
-│ │ │ ├── FurnitureItemConfiguration.cs # 🛋️ Конфигурация мебели
-│ │ │ ├── ItemSpecConfiguration.cs # 📊 Конфигурация характеристик
-│ │ │ └── RoomCategoryConfiguration.cs # 🏠 Конфигурация комнат
-│ │ ├── FurnitureContext.cs # 🔗 Контекст БД
-│ │ └── ShowroomSeeder.cs # 🌱 Начальные данные (Seed)
-│ │
-│ ├── Models/ # 📋 Модели сущностей
-│ │ ├── RoomCategory.cs # 🏷️ Категория/Комната
-│ │ ├── FurnitureItem.cs # 🛋️ Товар (мебель)
-│ │ ├── ItemSpec.cs # 📊 Характеристики товара (1:1)
-│ │ ├── Customer.cs # 👤 Покупатель
-│ │ ├── Deal.cs # 📦 Заказ
-│ │ ├── DealLine.cs # 📃 Позиция заказа
-│ │ └── CartEntry.cs # 🛒 Корзина
-│ │
-│ ├── Repositories/ # 📚 Репозитории
-│ │ ├── IRepo.cs # 🔌 Интерфейс универсального репозитория
-│ │ ├── Repo.cs # ⚙️ Реализация универсального репозитория
-│ │ ├── IProductRepo.cs # 🔌 Интерфейс репозитория товаров
-│ │ ├── ProductRepo.cs # 🛋️ Репозиторий товаров (+ Include)
-│ │ ├── IDealRepo.cs # 🔌 Интерфейс репозитория заказов
-│ │ └── DealRepo.cs # 📦 Репозиторий заказов (+ Include)
-│ │
-│ ├── Services/ # ⚙️ Бизнес-логика
-│ │ ├── IFurnitureService.cs
-│ │ ├── FurnitureService.cs # CRUD мебели
-│ │ ├── IRoomService.cs
-│ │ ├── RoomService.cs # Получение списка комнат
-│ │ ├── ICartService.cs
-│ │ ├── CartService.cs # Управление корзиной
-│ │ ├── IDealService.cs
-│ │ ├── DealService.cs # Создание заказов, списание товаров
-│ │ ├── IGuestClientService.cs
-│ │ └── GuestClientService.cs # 👤 Демо-пользователь (guest)
-│ │
-│ ├── Validators/ # ✅ FluentValidation валидаторы
-│ │ └── FormValidators.cs # Валидация Customer и CheckoutFormData
-│ │
-│ ├── wwwroot/ # 🌐 Статические файлы
-│ ├── appsettings.json # ⚙️ Конфигурация (строки подключения)
-│ ├── appsettings.Development.json # 🛠️ Конфигурация для разработки
-│ ├── Program.cs # 🚀 Точка входа, DI, миграции
-│ └── Dockerfile # 🐳 Docker-образ приложения
-│
-├── docker-compose.yml # 🐳 Оркестрация контейнеров
-├── README.md # 📖 Документация
-└── .gitignore # 🚫 Исключения для Git
+
+Откройте http://localhost:8080. При старте приложение применяет миграции `20260508000001_Init` с начальными данными и `20261207000001_AddCatalogPhotos` для обновления изображений. Именованный том `furnitureshop-pgdata` хранит данные между перезапусками. PostgreSQL доступен на хосте по адресу `127.0.0.1:5435`.
+
+## Локальная разработка
+
+Требуется .NET 8 SDK. Запустите только базу командой `docker compose up -d db`. В командной оболочке задайте `ConnectionStrings__DefaultConnection` в формате:
+
+```text
+Host=localhost;Port=5435;Database=FurnitureDB;Username=postgres;Password=<пароль из .env>
 ```
----
 
-## 🚀 Быстрый старт
+```sh
+dotnet restore
+dotnet run --no-launch-profile --urls http://localhost:8080
+```
 
-### 📋 Предварительные требования
+При необходимости примените миграции отдельно. После установки инструмента `dotnet-ef` версии 8.0.10 выполните `dotnet ef database update` с той же переменной окружения.
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (для локальной разработки)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (для контейнеризации)
-- [PostgreSQL](https://www.postgresql.org/download/) (при локальном запуске без Docker)
-- [Git](https://git-scm.com/)
+## Изображения каталога
 
----
+Фотографии с Wikimedia Commons показывают похожие предметы мебели. Они используются как иллюстрации для вымышленных моделей учебного каталога. Изображения уменьшены и сохранены в WebP.
 
-## 🐳 Запуск через Docker (рекомендуемый способ)
+- `comfort-pro.webp` — ChaiseChaise. [Источник](https://commons.wikimedia.org/wiki/File:Chita_Modular_sofa_sectionals.webp). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- `loft-oak.webp` — EasyMart. [Источник](https://commons.wikimedia.org/wiki/File:Coffee_Table_on_Wheels.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- `scandic-160.webp` — Uzyrnet. [Источник](https://commons.wikimedia.org/wiki/File:Anottoman-storage-bed.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- `slidespace-180.webp` — Spaceslide. [Источник](https://commons.wikimedia.org/wiki/File:Sliding-wardrobe.jpg). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
+- `solid-oak.webp` — RhinoMind. [Источник](https://commons.wikimedia.org/wiki/File:Markedshallen_(Dining_table).jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- `modulo-basic.webp` — Kestutis Seskevicius. [Источник](https://commons.wikimedia.org/wiki/File:Exceed_home_group_parallax_kitchen.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- `entree.webp` — Museum Rotterdam. [Источник](https://commons.wikimedia.org/wiki/File:Roodbruin_gelakte_withouten_kapstok,_objectnr_8284.JPG). [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
+- `gridwork-5x5.webp` — Amrish J Kawa. [Источник](https://commons.wikimedia.org/wiki/File:Shelving_Unit.jpg). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 
-Этот способ не требует установки .NET SDK и PostgreSQL на хост-машине — всё работает в изолированных контейнерах.
+## Ссылки
 
-### Шаг 1: Клонирование репозитория
-https://github.com/Maddykinz2/FurnitureShop.git
-git clone https://github.com/Maddykinz2/FurnitureShop.git
-cd FurnitureShop
-
-### Шаг 2: Запуск контейнеров
-docker-compose up -d
-### Шаг 3: Открыть приложение
-http://localhost:8080
+- Исходный репозиторий: https://github.com/Maddykinz2/FurnitureShop
+- Страница образа, указанная в исходной записке: https://hub.docker.com/r/maddykinz/furnitureshop

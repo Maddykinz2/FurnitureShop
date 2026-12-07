@@ -4,6 +4,7 @@ using FurnitureShop.Models;
 namespace FurnitureShop.Data.Configurations;
 public class DealConfiguration : IEntityTypeConfiguration<Deal>
 {
+    /// <summary>Настраивает отображение сущности Deal на схему PostgreSQL.</summary>
     public void Configure(EntityTypeBuilder<Deal> b)
     {
         b.ToTable("Deals");
@@ -17,6 +18,7 @@ public class DealConfiguration : IEntityTypeConfiguration<Deal>
 }
 public class DealLineConfiguration : IEntityTypeConfiguration<DealLine>
 {
+    /// <summary>Настраивает отображение сущности DealLine на схему PostgreSQL.</summary>
     public void Configure(EntityTypeBuilder<DealLine> b)
     {
         b.ToTable("DealLines");
@@ -31,6 +33,7 @@ public class DealLineConfiguration : IEntityTypeConfiguration<DealLine>
 }
 public class CartEntryConfiguration : IEntityTypeConfiguration<CartEntry>
 {
+    /// <summary>Настраивает отображение сущности CartEntry на схему PostgreSQL.</summary>
     public void Configure(EntityTypeBuilder<CartEntry> b)
     {
         b.ToTable("CartEntries");

@@ -28,6 +28,7 @@ else
                 @if (!string.IsNullOrEmpty(item.PhotoUrl))
                 {
                     <img src="@item.PhotoUrl" class="img-fluid rounded" alt="@item.Name" style="max-height:380px; object-fit:contain;" />
+                    <p class="small text-muted text-center mt-2 mb-0">Фото похожей модели</p>
                 }
                 else
                 {

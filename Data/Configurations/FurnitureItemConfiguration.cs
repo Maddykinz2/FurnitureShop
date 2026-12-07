@@ -4,6 +4,7 @@ using FurnitureShop.Models;
 namespace FurnitureShop.Data.Configurations;
 public class FurnitureItemConfiguration : IEntityTypeConfiguration<FurnitureItem>
 {
+    /// <summary>Настраивает отображение сущности FurnitureItem на схему PostgreSQL.</summary>
     public void Configure(EntityTypeBuilder<FurnitureItem> b)
     {
         b.ToTable("Furniture");

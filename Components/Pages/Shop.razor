@@ -18,6 +18,7 @@
 
     <div class="shop-header mb-4">
         <h2 class="shop-heading">Каталог мебели</h2>
+        <p class="small text-muted mb-3">Фотографии показывают похожие модели мебели.</p>
         <div class="shop-filter-bar">
             <span class="shop-filter-label"><i class="bi bi-funnel me-1"></i>Категория:</span>
             @if (rooms != null)
@@ -53,7 +54,7 @@
                     <div class="product-card">
                         @if (!string.IsNullOrEmpty(p.PhotoUrl))
                         {
-                            <img src="@p.PhotoUrl" class="product-card-img" alt="@p.Name" />
+                            <img src="@p.PhotoUrl" class="product-card-img" loading="lazy" decoding="async" alt="@p.Name" />
                         }
                         else
                         {

@@ -3,6 +3,7 @@ using FurnitureShop.Models;
 namespace FurnitureShop.Data;
 public class FurnitureContext : DbContext
 {
+    /// <summary>Инициализирует контекст базы данных с указанными настройками.</summary>
     public FurnitureContext(DbContextOptions<FurnitureContext> options) : base(options) { }
     public DbSet<RoomCategory> Rooms => Set<RoomCategory>();
     public DbSet<FurnitureItem> Furniture => Set<FurnitureItem>();

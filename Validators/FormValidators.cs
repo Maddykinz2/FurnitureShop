@@ -9,6 +9,7 @@ public class CheckoutFormData
 }
 public class CustomerValidator : AbstractValidator<FurnitureShop.Models.Customer>
 {
+    /// <summary>Настраивает проверку имени и электронной почты покупателя.</summary>
     public CustomerValidator()
     {
         RuleFor(c => c.FullName).NotEmpty().MaximumLength(150);
@@ -17,6 +18,7 @@ public class CustomerValidator : AbstractValidator<FurnitureShop.Models.Customer
 }
 public class CheckoutFormValidator : AbstractValidator<CheckoutFormData>
 {
+    /// <summary>Настраивает правила проверки полей формы заказа.</summary>
     public CheckoutFormValidator()
     {
         RuleFor(f => f.FullName).NotEmpty().WithMessage("Укажите ФИО").MaximumLength(150);
