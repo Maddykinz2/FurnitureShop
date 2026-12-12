@@ -4,13 +4,13 @@ using FurnitureShop.Models;
 namespace FurnitureShop.Data.Configurations;
 public class DealConfiguration : IEntityTypeConfiguration<Deal>
 {
-    /// <summary>Настраивает отображение сущности Deal на схему PostgreSQL.</summary>
+    /// <summary>Настраивает отображение сущности Deal на схему SQLite.</summary>
     public void Configure(EntityTypeBuilder<Deal> b)
     {
         b.ToTable("Deals");
         b.HasKey(d => d.Id);
         b.Property(d => d.Status).HasConversion<string>().HasMaxLength(30);
-        b.Property(d => d.TotalAmount).HasColumnType("decimal(18,2)");
+        b.Property(d => d.TotalAmount).HasPrecision(18,2);
         b.Property(d => d.DeliveryAddress).HasMaxLength(500);
         b.HasOne(d => d.Customer).WithMany(c => c.Deals).HasForeignKey(d => d.CustomerId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(d => d.CustomerId);
@@ -18,12 +18,12 @@ public class DealConfiguration : IEntityTypeConfiguration<Deal>
 }
 public class DealLineConfiguration : IEntityTypeConfiguration<DealLine>
 {
-    /// <summary>Настраивает отображение сущности DealLine на схему PostgreSQL.</summary>
+    /// <summary>Настраивает отображение сущности DealLine на схему SQLite.</summary>
     public void Configure(EntityTypeBuilder<DealLine> b)
     {
         b.ToTable("DealLines");
         b.HasKey(l => l.Id);
-        b.Property(l => l.PriceSnapshot).HasColumnType("decimal(18,2)");
+        b.Property(l => l.PriceSnapshot).HasPrecision(18,2);
         b.Ignore(l => l.LineAmount);
         b.HasOne(l => l.Deal).WithMany(d => d.Lines).HasForeignKey(l => l.DealId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(l => l.Furniture).WithMany(f => f.DealLines).HasForeignKey(l => l.FurnitureId).OnDelete(DeleteBehavior.Restrict);
@@ -33,7 +33,7 @@ public class DealLineConfiguration : IEntityTypeConfiguration<DealLine>
 }
 public class CartEntryConfiguration : IEntityTypeConfiguration<CartEntry>
 {
-    /// <summary>Настраивает отображение сущности CartEntry на схему PostgreSQL.</summary>
+    /// <summary>Настраивает отображение сущности CartEntry на схему SQLite.</summary>
     public void Configure(EntityTypeBuilder<CartEntry> b)
     {
         b.ToTable("CartEntries");

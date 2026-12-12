@@ -4,7 +4,7 @@ using FurnitureShop.Models;
 namespace FurnitureShop.Data.Configurations;
 public class RoomCategoryConfiguration : IEntityTypeConfiguration<RoomCategory>
 {
-    /// <summary>Настраивает отображение сущности RoomCategory на схему PostgreSQL.</summary>
+    /// <summary>Настраивает отображение сущности RoomCategory на схему SQLite.</summary>
     public void Configure(EntityTypeBuilder<RoomCategory> b)
     {
         b.ToTable("Rooms");

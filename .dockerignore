@@ -4,3 +4,8 @@ bin
 obj
 .env
 .env.*
+
+App_Data/
+*.db
+*.db-shm
+*.db-wal

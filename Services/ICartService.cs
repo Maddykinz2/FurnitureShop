@@ -58,5 +58,5 @@ public class CartService : ICartService
     }
     /// <summary>Рассчитывает стоимость корзины по текущим ценам товаров.</summary>
     public async Task<decimal> CalcSumAsync(int customerId)
-        => await _db.CartEntries.Where(e => e.CustomerId == customerId).SumAsync(e => e.Count * e.Furniture!.Price);
+        { var entries = await _db.CartEntries.Include(e => e.Furniture).Where(e => e.CustomerId == customerId).ToListAsync(); return entries.Sum(e => e.Count * e.Furniture!.Price); }
 }

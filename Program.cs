@@ -9,9 +9,11 @@ using FurnitureShop.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+var dbDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dbDirectory);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<FurnitureContext>(options => options.UseNpgsql(connectionString));
+    ??  $"Data Source={Path.Combine(dbDirectory, "furnitureshop.db")};Foreign Keys=True";
+builder.Services.AddDbContext<FurnitureContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddScoped(typeof(IRepo<>), typeof(Repo<>));
 builder.Services.AddScoped<IProductRepo, ProductRepo>();
 builder.Services.AddScoped<IDealRepo, DealRepo>();
@@ -26,15 +28,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<FurnitureContext>();
-    try { db.Database.Migrate(); }
-    catch (Exception ex)
-    {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Ошибка применения миграций мебельного магазина");
-    }
+    db.Database.EnsureCreated();
 }
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Error", createScopeForErrors: true); app.UseHsts(); }
-app.UseHttpsRedirection();
+
 app.UseStaticFiles();
 app.UseAntiforgery();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
